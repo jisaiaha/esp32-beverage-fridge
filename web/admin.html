@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin • ESP32 Keg Fridge</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Admin Panel</h1>
+      <p class="subtitle">Device configuration and notification thresholds.</p>
+      <p><a href="index.html">← Back to Dashboard</a></p>
+    </header>
+
+    <main>
+      <section aria-labelledby="admin-title">
+        <h2 id="admin-title" class="section-title">Settings</h2>
+        <div class="controls">
+
+          <form id="pressure-admin" class="control-card">
+            <h3>Pressure</h3>
+            <label class="input-group">
+              <span>Max pressure allowed (PSI)</span>
+              <input type="number" id="admin-max-psi" min="0" max="80" step="0.5" required />
+            </label>
+          </form>
+
+          <form id="air-admin" class="control-card">
+            <h3>Air Quality</h3>
+            <label class="input-group">
+              <span>CO₂ PPM notify threshold</span>
+              <input type="number" id="admin-ppm-threshold" min="0" max="10000" step="50" required />
+            </label>
+          </form>
+
+          <form id="fridge-range-admin" class="control-card">
+            <h3>Fridge Setpoint Range (°C)</h3>
+            <label class="input-group">
+              <span>Minimum (°C)</span>
+              <input type="number" id="admin-fridge-min" step="0.1" required />
+            </label>
+            <label class="input-group">
+              <span>Maximum (°C)</span>
+              <input type="number" id="admin-fridge-max" step="0.1" required />
+            </label>
+          </form>
+
+          <form id="fridge-thresholds-admin" class="control-card">
+            <h3>Fridge Notification Thresholds (°C)</h3>
+            <label class="input-group">
+              <span>Notify below (°C)</span>
+              <input type="number" id="admin-fridge-notify-low" step="0.1" required />
+            </label>
+            <label class="input-group">
+              <span>Notify above (°C)</span>
+              <input type="number" id="admin-fridge-notify-high" step="0.1" required />
+            </label>
+          </form>
+
+        </div>
+      </section>
+
+      <section aria-labelledby="actions-title">
+        <h2 id="actions-title" class="section-title">Actions</h2>
+        <div class="controls">
+          <form id="save-admin" class="control-card">
+            <h3>Save Configuration</h3>
+            <button type="submit">Save Settings</button>
+            <p id="save-status" class="helper-text" aria-live="polite">&nbsp;</p>
+          </form>
+
+          <form id="sync-admin" class="control-card">
+            <h3>Sync to Device</h3>
+            <button type="submit">Sync Now</button>
+            <p class="helper-text">Sends config to the device when firmware API is ready.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>ESP32 Beverage Fridge Controller — Admin</p>
+    </footer>
+
+    <script type="module" src="admin.js"></script>
+  </body>
+  </html>
+

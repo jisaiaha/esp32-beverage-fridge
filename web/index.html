@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ESP32 Keg Fridge</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>ESP32 Keg Fridge Dashboard</h1>
+      <p class="subtitle">Monitor temperatures, CO₂ pressure, and control lighting.</p>
+    </header>
+
+    <main>
+      <section class="status-grid" aria-labelledby="status-title">
+        <h2 id="status-title">Live Status</h2>
+        <article class="status-card" aria-live="polite">
+          <h3>Fridge Temperature</h3>
+          <p class="value"><span id="fridge-temp">--</span> °C</p>
+          <p class="note">Target: <span id="fridge-target">--</span> °C</p>
+        </article>
+        <article class="status-card" aria-live="polite">
+          <h3>Beer Line Temperature</h3>
+          <p class="value"><span id="beer-temp">--</span> °C</p>
+          <p class="note">Target: <span id="beer-target">--</span> °C</p>
+        </article>
+        <article class="status-card" aria-live="polite">
+          <h3>CO₂ Pressure</h3>
+          <p class="value"><span id="co2-pressure">--</span> PSI</p>
+          <p class="note">Regulator: <span id="co2-regulator">--</span> PSI</p>
+        </article>
+        <article class="status-card">
+          <h3>Door State</h3>
+          <p class="value" id="door-state">--</p>
+          <p class="note">Last opened: <span id="door-last-opened">--</span></p>
+        </article>
+      </section>
+
+      <section class="controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controls</h2>
+        <form id="setpoints-form" class="control-card">
+          <h3>Temperature Set Points</h3>
+          <label class="input-group">
+            <span>Fridge target (°C)</span>
+            <input type="number" id="fridge-setpoint" name="fridge" required step="0.5" />
+          </label>
+          <label class="input-group">
+            <span>Beer line target (°C)</span>
+            <input type="number" id="beer-setpoint" name="beer" required step="0.5" />
+          </label>
+          <button type="submit">Update Targets</button>
+          <p class="helper-text">Updates will be sent to the ESP32 via a REST endpoint.</p>
+        </form>
+
+        <form id="lighting-form" class="control-card">
+          <h3>Lighting</h3>
+          <label class="input-group toggle">
+            <span>Enable tap lighting</span>
+            <input type="checkbox" id="lighting-toggle" name="lighting" />
+          </label>
+          <label class="input-group">
+            <span>Brightness</span>
+            <input type="range" id="lighting-brightness" name="brightness" min="0" max="100" />
+          </label>
+          <button type="submit">Apply Lighting</button>
+        </form>
+      </section>
+
+      <section class="logs" aria-labelledby="logs-title">
+        <h2 id="logs-title">Event Log</h2>
+        <ul id="event-log" class="log-list" aria-live="polite">
+          <li class="placeholder">Waiting for events...</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>ESP32 Beverage Fridge Controller &mdash; Web UI skeleton</p>
+    </footer>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
