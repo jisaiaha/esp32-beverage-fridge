@@ -9,36 +9,46 @@
   <body>
     <header class="app-header">
       <h1>ESP32 Keg Fridge Dashboard</h1>
-      <p class="subtitle">Monitor temperatures, COâ‚‚ pressure, and control lighting.</p>
+      <p class=" subtitle\>Monitor temperatures, CO2, and pressure.</p>
     </header>
+    <nav class="top-nav" style="text-align:center; margin: 0.5rem 0 0;">
+      <a href="admin.html">Admin</a>
+    </nav>
 
     <main>
-      <section class="status-grid" aria-labelledby="status-title">
-        <h2 id="status-title">Live Status</h2>
+      <section aria-labelledby="status-title">
+        <h2 id="status-title" class="section-title">Live Status</h2>
+        <div class="status-grid">
         <article class="status-card" aria-live="polite">
           <h3>Fridge Temperature</h3>
-          <p class="value"><span id="fridge-temp">--</span> Â°C</p>
-          <p class="note">Target: <span id="fridge-target">--</span> Â°C</p>
+ <p class=\value\><span id=\fridge-temp\>--</span> °C</p>
+ <p class=\note\>Target: <span id=\fridge-target\>--</span> °C</p>
         </article>
         <article class="status-card" aria-live="polite">
           <h3>Beer Line Temperature</h3>
-          <p class="value"><span id="beer-temp">--</span> Â°C</p>
-          <p class="note">Target: <span id="beer-target">--</span> Â°C</p>
+ <p class=\value\><span id=\beer-temp\>--</span> °C</p>
+ <p class=\note\>Target: <span id=\beer-target\>--</span> °C</p>
         </article>
         <article class="status-card" aria-live="polite">
-          <h3>COâ‚‚ Pressure</h3>
+ <h3>CO2 Pressure</h3>
           <p class="value"><span id="co2-pressure">--</span> PSI</p>
           <p class="note">Regulator: <span id="co2-regulator">--</span> PSI</p>
+        </article>
+        <article class="status-card" aria-live="polite">
+ <h3>CO2 PPM</h3>
+          <p class="value"><span id="co2-ppm">--</span> ppm</p>
         </article>
         <article class="status-card">
           <h3>Door State</h3>
           <p class="value" id="door-state">--</p>
           <p class="note">Last opened: <span id="door-last-opened">--</span></p>
         </article>
+        </div>
       </section>
 
-      <section class="controls" aria-labelledby="controls-title">
-        <h2 id="controls-title">Controls</h2>
+      <section aria-labelledby="controls-title">
+        <h2 id="controls-title" class="section-title">Controls</h2>
+        <div class="controls">
         <form id="setpoints-form" class="control-card">
           <h3>Temperature Set Points</h3>
           <label class="input-group">
@@ -53,18 +63,22 @@
           <p class="helper-text">Updates will be sent to the ESP32 via a REST endpoint.</p>
         </form>
 
-        <form id="lighting-form" class="control-card">
-          <h3>Lighting</h3>
-          <label class="input-group toggle">
-            <span>Enable tap lighting</span>
-            <input type="checkbox" id="lighting-toggle" name="lighting" />
+        
+
+        <form id="pressure-form" class="control-card">
+          <h3>Pressure</h3>
+          <label class="input-group">
+            <span>Target pressure (PSI)</span>
+            <input type="number" id="pressure-setpoint" name="regulator" min="0" max="60" step="0.5" required />
           </label>
           <label class="input-group">
-            <span>Brightness</span>
-            <input type="range" id="lighting-brightness" name="brightness" min="0" max="100" />
+            <span>Adjust target</span>
+            <input type="range" id="pressure-slider" min="0" max="60" step="0.5" />
           </label>
-          <button type="submit">Apply Lighting</button>
+          <button type="submit">Set Pressure Target</button>
+          <p class="helper-text">Pressure control is always enabled; this sets the goal PSI.</p>
         </form>
+        </div>
       </section>
 
       <section class="logs" aria-labelledby="logs-title">
@@ -82,3 +96,5 @@
     <script src="app.js" type="module"></script>
   </body>
 </html>
+
+

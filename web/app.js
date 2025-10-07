@@ -5,7 +5,12 @@
  * This file focuses on readable, commented code so you can follow along while
  * fleshing out the firmware and web stack. The UI assumes the ESP32 exposes a
  * REST-ish API. You can swap the fetch URLs later once your firmware is ready.
+ *
+ * TODO(back-end): Replace all mock data and console.log calls with real
+ * HTTP requests to the ESP32 (e.g., GET /api/status, POST /api/pressure,
+ * POST /api/setpoints). Persist device-side configuration to NVS.
  */
+import { getConfig } from "./config.js";
 
 const API_BASE = "/api"; // change to your actual base path when firmware is ready
 
@@ -16,20 +21,33 @@ const dom = {
   beerTarget: document.getElementById("beer-target"),
   co2Pressure: document.getElementById("co2-pressure"),
   co2Regulator: document.getElementById("co2-regulator"),
+  co2Ppm: document.getElementById("co2-ppm"),
   doorState: document.getElementById("door-state"),
   doorLastOpened: document.getElementById("door-last-opened"),
   eventLog: document.getElementById("event-log"),
   setpointsForm: document.getElementById("setpoints-form"),
-  lightingForm: document.getElementById("lighting-form"),
   fridgeSetpointInput: document.getElementById("fridge-setpoint"),
   beerSetpointInput: document.getElementById("beer-setpoint"),
-  lightingToggle: document.getElementById("lighting-toggle"),
-  lightingBrightness: document.getElementById("lighting-brightness"),
+  pressureForm: document.getElementById("pressure-form"),
+  pressureSetpointInput: document.getElementById("pressure-setpoint"),
+  pressureSlider: document.getElementById("pressure-slider"),
+  
 };
 
 /**
  * updateStatusCards
  * Patch DOM nodes with latest sensor readings.
+ *
+ * @param {Object} payload - Latest readings from the device API.
+ * @param {number} payload.fridgeTemp - Fridge air temperature in °C.
+ * @param {number} payload.fridgeTarget - Active control target for fridge in °C.
+ * @param {number} payload.beerTemp - Beer line temperature in °C.
+ * @param {number} payload.beerTarget - Beer line target in °C.
+ * @param {number} payload.co2Pressure - Line pressure in PSI.
+ * @param {number} payload.co2Regulator - Regulator setpoint in PSI.
+ * @param {number} [payload.co2Ppm] - Ambient CO₂ ppm if available.
+ * @param {string} payload.doorState - Door state label.
+ * @param {number|string|Date} payload.doorLastOpened - Timestamp-ish.
  */
 function updateStatusCards(payload) {
   const {
@@ -39,6 +57,7 @@ function updateStatusCards(payload) {
     beerTarget,
     co2Pressure,
     co2Regulator,
+    co2Ppm,
     doorState,
     doorLastOpened,
   } = payload;
@@ -49,6 +68,7 @@ function updateStatusCards(payload) {
   dom.beerTarget.textContent = formatNumber(beerTarget);
   dom.co2Pressure.textContent = formatNumber(co2Pressure);
   dom.co2Regulator.textContent = formatNumber(co2Regulator);
+  if (dom.co2Ppm) dom.co2Ppm.textContent = formatNumber(co2Ppm);
   dom.doorState.textContent = doorState ?? "--";
   dom.doorLastOpened.textContent = formatTimestamp(doorLastOpened);
 }
@@ -79,8 +99,9 @@ function appendEvent({ message, timestamp = Date.now() }) {
 
 /**
  * fetchStatus
- * Mock implementation of a polling call. Replace the timeout with a real
- * `fetch` once the ESP32 endpoint is live.
+ * Mock implementation of a polling call.
+ *
+ * TODO(back-end): Replace with GET `${API_BASE}/status` (JSON) once live.
  */
 async function fetchStatus() {
   try {
@@ -94,6 +115,7 @@ async function fetchStatus() {
         beerTarget: 4.0,
         co2Pressure: 12.5,
         co2Regulator: 12,
+        co2Ppm: 420,
         doorState: "Closed",
         doorLastOpened: Date.now() - 1000 * 60 * 42,
       }),
@@ -111,8 +133,10 @@ async function fetchStatus() {
 
 /**
  * submitSetpoints
- * Demonstrates how to send form data to the MCU. Replace the `console.log`
- * with a real `fetch` call later.
+ * Demonstrates how to send form data to the MCU.
+ *
+ * TODO(back-end): POST `${API_BASE}/setpoints` with payload shape below.
+ * TODO(ui): Clamp inputs using admin-configured min/max (fridge.setpointMinC/MaxC).
  */
 async function submitSetpoints(event) {
   event.preventDefault();
@@ -132,27 +156,21 @@ async function submitSetpoints(event) {
   }
 }
 
-/**
- * submitLighting
- * Same idea for a lighting control endpoint.
  */
-async function submitLighting(event) {
+async function submitPressure(event) {
   event.preventDefault();
 
   const payload = {
-    enabled: dom.lightingToggle.checked,
-    brightness: Number(dom.lightingBrightness.value),
+    targetPsi: parseFloat(dom.pressureSetpointInput.value),
   };
 
-  appendEvent({
-    message: `Lighting ${payload.enabled ? "enabled" : "disabled"} @ ${payload.brightness}% brightness`,
-  });
+  appendEvent({ message: `Pressure target set to ${payload.targetPsi} PSI` });
 
   try {
-    // await fetch(`${API_BASE}/lighting`, { method: "POST", body: JSON.stringify(payload) });
-    console.log("POST", `${API_BASE}/lighting`, payload);
+    // await fetch(`${API_BASE}/pressure`, { method: "POST", body: JSON.stringify(payload) });
+    console.log("POST", `${API_BASE}/pressure`, payload);
   } catch (error) {
-    appendEvent({ message: `❌ Lighting update failed: ${error.message}` });
+    appendEvent({ message: `�?O Pressure update failed: ${error.message}` });
   }
 }
 
@@ -174,16 +192,31 @@ function primeForms() {
   // Sensible defaults you can tweak once you know your ideal setpoints
   dom.fridgeSetpointInput.value = 3.5;
   dom.beerSetpointInput.value = 4.0;
-  dom.lightingToggle.checked = true;
-  dom.lightingBrightness.value = 80;
+  if (dom.pressureSetpointInput) dom.pressureSetpointInput.value = 12.0;
+  if (dom.pressureSlider) dom.pressureSlider.value = dom.pressureSetpointInput.value;
 }
 
 function registerEventHandlers() {
   dom.setpointsForm.addEventListener("submit", submitSetpoints);
-  dom.lightingForm.addEventListener("submit", submitLighting);
+  if (dom.pressureForm) dom.pressureForm.addEventListener("submit", submitPressure);
+  if (dom.pressureSlider && dom.pressureSetpointInput) {
+    dom.pressureSlider.addEventListener("input", () => {
+      dom.pressureSetpointInput.value = dom.pressureSlider.value;
+    });
+    dom.pressureSetpointInput.addEventListener("input", () => {
+      dom.pressureSlider.value = dom.pressureSetpointInput.value;
+    });
+  }
 }
 
 function init() {
+  const cfg = getConfig();
+  if (dom.pressureSlider) dom.pressureSlider.max = cfg.pressure.maxPsi;
+  if (dom.pressureSetpointInput && dom.pressureSlider) {
+    const v = Math.min(Number(dom.pressureSetpointInput.value), Number(dom.pressureSlider.max));
+    dom.pressureSetpointInput.value = v;
+    dom.pressureSlider.value = v;
+  }
   primeForms();
   registerEventHandlers();
   fetchStatus();
